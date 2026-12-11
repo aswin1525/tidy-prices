@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tidy Prices</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Tidy Prices</h1>
+    <label class="switch" title="Turn Tidy Prices on or off everywhere">
+      <input type="checkbox" id="enabled">
+      <span>On</span>
+    </label>
+  </header>
+
+  <label class="site">
+    <input type="checkbox" id="siteEnabled">
+    <span>Run on <strong id="host">this site</strong></span>
+  </label>
+
+  <section class="preview" aria-live="polite">
+    <table id="preview"></table>
+  </section>
+
+  <form id="form">
+    <label>Grouping
+      <select name="grouping">
+        <option value="en-IN">Indian: 12,34,567</option>
+        <option value="en-US">International: 1,234,567</option>
+        <option value="de-DE">European: 1.234.567,00</option>
+        <option value="fr-FR">Spaced: 1 234 567,00</option>
+        <option value="plain">None: 1234567</option>
+      </select>
+    </label>
+
+    <label>Decimals
+      <select name="decimals">
+        <option value="auto">Only when not .00</option>
+        <option value="keep">As the site shows</option>
+        <option value="always">Always 2</option>
+        <option value="never">Never (round)</option>
+      </select>
+    </label>
+
+    <label>Short form
+      <select name="compact">
+        <option value="off">Off: full number</option>
+        <option value="indian">Lakh / Crore: 2.14 L, 15 Cr</option>
+        <option value="western">K / M / B: 45 K, 1.2 M</option>
+      </select>
+    </label>
+
+    <label>Currency
+      <select name="symbolStyle">
+        <option value="keep">As the site shows</option>
+        <option value="symbol">Symbol: ₹ $ € £</option>
+        <option value="code">Code: INR USD EUR</option>
+      </select>
+    </label>
+
+    <label>Currency position
+      <select name="symbolPosition">
+        <option value="keep">As the site shows</option>
+        <option value="before">Before: ₹500</option>
+        <option value="after">After: 500 ₹</option>
+      </select>
+    </label>
+
+    <fieldset>
+      <label class="check"><input type="checkbox" name="roundCharm"> Round 999 up to 1,000</label>
+      <label class="check"><input type="checkbox" name="symbolSpace"> Space after the symbol</label>
+      <label class="check"><input type="checkbox" name="showOriginal"> Original price on hover</label>
+      <label class="check"><input type="checkbox" name="highlight"> Underline changed prices</label>
+    </fieldset>
+  </form>
+
+  <footer>
+    <button type="button" id="reset">Reset to defaults</button>
+  </footer>
+
+  <script src="../src/core.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

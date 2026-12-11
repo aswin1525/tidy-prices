@@ -1,0 +1,20 @@
+/* A price split across tags: hide the site's version, draw ours in its place. */
+.pf-host {
+  position: relative !important;
+  visibility: hidden !important;
+}
+.pf-host::after {
+  content: attr(data-pf-text);
+  visibility: visible;
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+}
+
+/* Optional marker under prices Tidy Prices changed. */
+.pf-hl,
+.pf-hl.pf-host::after {
+  text-decoration: underline dotted rgba(128, 128, 128, 0.75) !important;
+  text-underline-offset: 3px;
+}

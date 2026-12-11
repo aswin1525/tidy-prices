@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tidy Prices demo shop</title>
+  <link rel="stylesheet" href="../src/content.css">
+  <style>
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #222; background: #f4f4f6; display: flex; gap: 24px; padding: 24px; }
+    main { flex: 1; max-width: 720px; }
+    h1 { margin-top: 0; font-size: 22px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .card { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .card h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+    .price { font-size: 22px; font-weight: 700; }
+    .mrp { color: #888; text-decoration: line-through; font-size: 13px; }
+    /* An Amazon-style price split across tags */
+    .a-price { font-size: 26px; }
+    .a-offscreen { position: absolute; left: -9999px; }
+    .a-price-symbol, .a-price-fraction { font-size: 13px; vertical-align: top; }
+    .note { color: #666; font-size: 13px; }
+    aside { width: 340px; flex: none; }
+    iframe { width: 340px; height: 640px; border: 0; border-radius: 12px; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Demo shop</h1>
+    <div class="grid" id="grid">
+      <div class="card">
+        <h3>Laptop (plain text price)</h3>
+        <div class="price">₹213500</div>
+        <div class="mrp">M.R.P.: ₹2,49,990.00</div>
+      </div>
+      <div class="card">
+        <h3>Headphones (split across tags)</h3>
+        <span class="a-price">
+          <span class="a-offscreen">₹1,29,999.00</span>
+          <span aria-hidden="true"><span class="a-price-symbol">₹</span><span class="a-price-whole">1,29,999<span class="a-price-decimal">.</span></span><span class="a-price-fraction">00</span></span>
+        </span>
+      </div>
+      <div class="card">
+        <h3>US store</h3>
+        <div class="price">$1,234,567.89</div>
+        <div class="note">Free shipping over $35.</div>
+      </div>
+      <div class="card">
+        <h3>EU store</h3>
+        <div class="price">1.299,00 €</div>
+        <div class="note">Was 12,50 € per month.</div>
+      </div>
+      <div class="card">
+        <h3>Sentence with prices</h3>
+        <p class="note">Pay Rs. 4,999 now and Rs.1500 later, or INR 6499 at once.</p>
+      </div>
+      <div class="card">
+        <h3>Should stay unchanged</h3>
+        <p class="note">Order 213500 · Call 98765 43210 · v1.2.3 · 2026-12-11 · Raised $3M</p>
+      </div>
+      <div class="card">
+        <h3>Live ticker (changes every 2s)</h3>
+        <div class="price" id="ticker">₹150000</div>
+      </div>
+      <div class="card">
+        <h3>Re-rendered split price</h3>
+        <div class="price" id="rerender"><span>₹</span><span>75000</span></div>
+      </div>
+    </div>
+  </main>
+  <aside>
+    <iframe id="popup" title="Tidy Prices settings"></iframe>
+  </aside>
+
+  <script src="shim.js"></script>
+  <script src="../src/core.js"></script>
+  <script src="../src/content.js"></script>
+  <script>
+    // Page behaviour like a real shop: content arriving late and prices updating in place.
+    setTimeout(() => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = '<h3>Loaded later</h3><div class="price">₹89999</div>';
+      document.getElementById('grid').append(card);
+    }, 1500);
+
+    let n = 150000;
+    setInterval(() => {
+      n += 1250;
+      document.getElementById('ticker').firstChild.nodeValue = '₹' + n;
+    }, 2000);
+
+    let m = 75000;
+    setInterval(() => {
+      m += 5000;
+      const el = document.getElementById('rerender');
+      el.replaceChildren(Object.assign(document.createElement('span'), { textContent: '₹' }),
+        Object.assign(document.createElement('span'), { textContent: String(m) }));
+    }, 3000);
+
+    // Load the real popup in the side frame, with the test shim in front of its scripts.
+    fetch('../popup/popup.html').then((r) => r.text()).then((html) => {
+      html = html.replace('<head>', '<head><base href="' + new URL('../popup/', location.href) + '">')
+        .replace('<script src="../src/core.js">', '<script src="../test/shim.js"><\/script><script src="../src/core.js">');
+      document.getElementById('popup').srcdoc = html;
+    });
+  </script>
+</body>
+</html>

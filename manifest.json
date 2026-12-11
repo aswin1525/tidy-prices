@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Tidy Prices",
+  "version": "0.1.0",
+  "description": "Shows prices on every site in the format you like: Indian or Western grouping, decimals, L/Cr or K/M, symbol style.",
+  "permissions": ["storage", "activeTab"],
+  "action": {
+    "default_title": "Tidy Prices",
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/core.js", "src/content.js"],
+      "css": ["src/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tidyprices@example.local",
+      "strict_min_version": "121.0"
+    }
+  }
+}
