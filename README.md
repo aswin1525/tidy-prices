@@ -14,8 +14,10 @@ Exchange rates come from [Exchange Rate API](https://www.exchangerate-api.com)'s
 
 ## Install (Chrome / Edge / Brave)
 
+Download the ZIP from the [latest release](https://github.com/aswin1525/tidy-prices/releases/latest) and unzip it, or clone this repo. Then:
+
 1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose this folder (`C:\samplepgm\extprice`).
+2. Click **Load unpacked** and choose the folder that contains `manifest.json`.
 3. Pin Tidy Prices and click its icon to pick your format.
 
 Firefox: open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose `manifest.json`.
@@ -40,7 +42,7 @@ The second command serves a demo shop at http://localhost:5280/test/demo.html. I
 
 - `python store/build-zip.py` builds `dist/tidy-prices-<version>.zip` with only the files the stores need.
 - `python store/render.py` redraws the icons, the three 1280×800 screenshots and the promo tiles in `store/images/` (needs Chrome and Pillow).
-- `store/LISTING.md` has the store description, permission reasons and privacy answers, ready to paste.
+- `store/LISTING.md` (Chrome) and `store/EDGE.md` (Edge) have the store description, permission reasons and privacy answers, ready to paste.
 - The privacy policy is [PRIVACY.md](PRIVACY.md).
 - To keep a block of a page untouched, give it the attribute `data-tidyprices-ignore`.
 
