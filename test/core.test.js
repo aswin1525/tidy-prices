@@ -75,3 +75,32 @@ test('formatWhole handles prices split across tags', () => {
   assert.equal(PF.formatWhole('₹ 2,13,500 . 00', s).text, `₹${NB}2,13,500`);
   assert.equal(PF.formatWhole('Only ₹213500', s), null);
 });
+
+const RATES = { base: 'USD', rates: { USD: 1, INR: 84, EUR: 0.9, GBP: 0.8, JPY: 150 }, updated: Date.UTC(2026, 11, 11) };
+const conv = (text, overrides = {}) => PF.rewriteText(text, PF.normalize(overrides), RATES).text;
+
+test('converts to the chosen currency', () => {
+  assert.equal(conv('$1,000', { convertTo: 'INR' }), '≈₹84,000');
+  assert.equal(conv('12,50 €', { convertTo: 'INR' }), '≈₹1,167');
+  assert.equal(conv('$1.50', { convertTo: 'INR' }), '≈₹126');
+  assert.equal(conv('₹84', { convertTo: 'USD', grouping: 'en-US' }), '≈$1');
+  assert.equal(conv('₹2,13,500', { convertTo: 'USD', grouping: 'en-US' }), '≈$2,542');
+  assert.equal(conv('$1,000', { convertTo: 'INR', markConverted: false, symbolStyle: 'code' }), `INR${NB}84,000`);
+  assert.equal(conv('$1,000,000', { convertTo: 'INR', compact: 'indian' }), '≈₹8.4 Cr');
+});
+
+test('conversion leaves prices already in the target currency, and needs rates', () => {
+  assert.equal(conv('₹2,13,500', { convertTo: 'INR' }), '₹2,13,500');
+  assert.equal(fmt('$1,000', { convertTo: 'INR' }), '$1,000');
+});
+
+test('converted output is stable when run again', () => {
+  const s = { convertTo: 'INR' };
+  const once = conv('Was $1,299.99, now €999', s);
+  assert.equal(conv(once, s), once);
+});
+
+test('tooltip lists the original and the rate', () => {
+  const r = PF.rewriteText('$1,000', PF.normalize({ convertTo: 'INR' }), RATES);
+  assert.equal(PF.tooltipText(r.items, RATES), 'Original: $1,000\n1 USD = ₹84\nRate from 11 Dec 2026');
+});

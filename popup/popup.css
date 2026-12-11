@@ -99,3 +99,18 @@ button {
 button:hover { color: var(--fg); }
 
 body.off form, body.off .preview, body.off .site { opacity: 0.45; }
+
+.rates {
+  margin: -3px 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.rates.error { color: #c0392b; }
+@media (prefers-color-scheme: dark) { .rates.error { color: #ff7b6b; } }
+
+footer { display: flex; justify-content: space-between; align-items: baseline; }
+footer a { font-size: 11px; color: var(--muted); }

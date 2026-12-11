@@ -6,9 +6,12 @@
   'use strict';
 
   const STORAGE_KEY = 'tidyprices_settings';
+  const RATES_KEY = 'tidyprices_rates'; // in storage.local: { base, rates: { INR: 84.1, ... }, updated, fetchedAt }
 
   const DEFAULTS = Object.freeze({
     enabled: true,
+    convertTo: 'off', // off | INR | USD | EUR | GBP | JPY
+    markConverted: true, // put "≈" in front of converted prices
     grouping: 'en-IN', // en-IN 2,13,500 | en-US 213,500 | de-DE 213.500 | fr-FR 213 500 | plain 213500
     decimals: 'auto', // auto (only when not .00) | keep | always | never
     compact: 'off', // off | indian (L / Cr) | western (K / M / B)
@@ -121,10 +124,11 @@
    * Formats one price.
    * ctx: { token, position: 'before' | 'after', space: '' | ' ' }, the currency as the site wrote it.
    */
-  function formatPrice(amount, ctx, s) {
-    const code = currencyCode(ctx.token);
-    let v = amount.value;
-    if (s.roundCharm) v = roundCharm(v);
+  function formatPrice(amount, ctx, s, rates) {
+    const conv = convert(amount.value, currencyCode(ctx.token), s, rates);
+    const code = conv ? conv.to : currencyCode(ctx.token);
+    let v = conv ? conv.value : amount.value;
+    if (s.roundCharm && !conv) v = roundCharm(v);
 
     const locale = s.grouping === 'plain' ? 'en-US' : s.grouping;
     const useGrouping = s.grouping !== 'plain';
@@ -144,31 +148,49 @@
           digits = 2;
           break;
         case 'keep':
-          digits = v === amount.value ? Math.min(amount.fracDigits, 2) : 0;
+          if (conv) digits = v >= 100 ? 0 : 2;
+          else digits = v === amount.value ? Math.min(amount.fracDigits, 2) : 0;
           break;
         default:
-          digits = hasFrac ? 2 : 0;
+          // A converted ₹1,02,345.67 is false precision: whole units from 100 up.
+          digits = conv && v >= 100 ? 0 : hasFrac ? 2 : 0;
       }
       if (NO_DECIMALS.has(code) && s.decimals !== 'keep') digits = 0;
       num = numberFormat(locale, useGrouping, digits, digits).format(v);
     }
 
     let sym = ctx.token.trim();
-    if (s.symbolStyle === 'symbol' && code) sym = SYMBOLS[code];
+    if (conv) sym = s.symbolStyle === 'code' ? code : SYMBOLS[code];
+    else if (s.symbolStyle === 'symbol' && code) sym = SYMBOLS[code];
     else if (s.symbolStyle === 'code' && code) sym = code;
 
-    const position = s.symbolPosition === 'keep' ? ctx.position : s.symbolPosition;
+    const position =
+      s.symbolPosition !== 'keep' ? s.symbolPosition : conv ? 'before' : ctx.position;
     let space;
     if (/[A-Za-z]/.test(sym)) space = ' ';
-    else if (s.symbolStyle === 'keep' && s.symbolPosition === 'keep' && !s.symbolSpace) space = ctx.space;
+    else if (s.symbolStyle === 'keep' && s.symbolPosition === 'keep' && !s.symbolSpace)
+      space = conv ? '' : ctx.space;
     else space = s.symbolSpace ? ' ' : '';
 
     // No-break space so the symbol never wraps away from the number.
     const gap = space ? ' ' : '';
-    return position === 'after' ? num + gap + sym : sym + gap + num;
+    let text = position === 'after' ? num + gap + sym : sym + gap + num;
+    if (conv && s.markConverted) text = '≈' + text;
+    return { text, converted: conv };
   }
 
-  function formatMatch(m, s) {
+  /** Converts between the currencies we recognise using a USD-based rate table. */
+  function convert(v, from, s, rates) {
+    const to = s.convertTo;
+    if (!to || to === 'off' || !from || from === to || !rates || !rates.rates) return null;
+    const rf = rates.rates[from];
+    const rt = rates.rates[to];
+    if (!(rf > 0) || !(rt > 0)) return null;
+    const rate = rt / rf;
+    return { value: v * rate, from, to, rate };
+  }
+
+  function formatMatch(m, s, rates) {
     const prefix = m[1] !== undefined;
     const rawNum = prefix ? m[3] : m[4];
     const amount = parseAmount(rawNum);
@@ -176,33 +198,59 @@
     const ctx = prefix
       ? { token: m[1], position: 'before', space: m[2] }
       : { token: m[6], position: 'after', space: m[5] };
-    return formatPrice(amount, ctx, s);
+    return formatPrice(amount, ctx, s, rates);
   }
 
   /**
    * Rewrites every price inside a run of text.
-   * Returns { text, found, changed, originals } where found counts prices seen.
+   * Returns { text, found, changed, items } where found counts prices seen and
+   * items lists each changed one as { original, text, converted }.
    */
-  function rewriteText(text, s) {
+  function rewriteText(text, s, rates) {
     const re = priceRegex();
     let found = 0;
-    const originals = [];
+    const items = [];
     const out = text.replace(re, (...args) => {
       const match = args[0];
       found++;
-      const formatted = formatMatch(args, s);
-      if (formatted === null || formatted === match) return match;
-      originals.push(match.trim());
-      return formatted;
+      const r = formatMatch(args, s, rates);
+      if (r === null || r.text === match) return match;
+      items.push({ original: match.trim(), text: r.text, converted: r.converted });
+      return r.text;
     });
-    return { text: out, found, changed: out !== text, originals };
+    return { text: out, found, changed: out !== text, items };
+  }
+
+  function formatRate(rate) {
+    return new Intl.NumberFormat('en-US', {
+      maximumSignificantDigits: rate < 1 ? 3 : undefined,
+      maximumFractionDigits: rate < 1 ? undefined : 2,
+    }).format(rate);
+  }
+
+  /** The hover text: what the site showed, and the rate used when a price was converted. */
+  function tooltipText(items, rates) {
+    const lines = [];
+    const originals = [...new Set(items.map((i) => i.original))];
+    lines.push('Original: ' + originals.join(', '));
+    const seen = new Set();
+    for (const { converted: c } of items) {
+      if (!c || seen.has(c.from + c.to)) continue;
+      seen.add(c.from + c.to);
+      lines.push(`1 ${c.from} = ${SYMBOLS[c.to]}${formatRate(c.rate)}`);
+    }
+    if (seen.size && rates && rates.updated) {
+      const d = new Date(rates.updated);
+      lines.push('Rate from ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }));
+    }
+    return lines.join('\n');
   }
 
   /**
    * Treats a whole element's text as one price, for prices split across tags
    * like <span>₹</span><span>2,13,500</span><sup>.00</sup>. Returns null when the text is anything else.
    */
-  function formatWhole(text, s) {
+  function formatWhole(text, s, rates) {
     const t = text
       .replace(/[​-‍﻿]/g, '')
       .replace(/\s+/g, ' ')
@@ -212,9 +260,9 @@
     const re = priceRegex();
     const m = re.exec(t);
     if (!m || m.index !== 0 || m[0].length !== t.length) return null;
-    const formatted = formatMatch(m, s);
-    if (formatted === null) return null;
-    return { text: formatted, original: t, changed: formatted !== t };
+    const r = formatMatch(m, s, rates);
+    if (r === null) return null;
+    return { text: r.text, original: t, changed: r.text !== t, converted: r.converted };
   }
 
   function normalize(stored) {
@@ -225,13 +273,17 @@
 
   const api = {
     STORAGE_KEY,
+    RATES_KEY,
     DEFAULTS,
+    CURRENCIES: Object.keys(SYMBOLS),
+    SYMBOLS,
     normalize,
     parseAmount,
     roundCharm,
     formatPrice,
     rewriteText,
     formatWhole,
+    tooltipText,
     currencyCode,
   };
 

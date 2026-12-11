@@ -24,6 +24,21 @@
   </section>
 
   <form id="form">
+    <label>Convert to
+      <select name="convertTo">
+        <option value="off">Off: keep the site's currency</option>
+        <option value="INR">₹ Indian rupee</option>
+        <option value="USD">$ US dollar</option>
+        <option value="EUR">€ Euro</option>
+        <option value="GBP">£ British pound</option>
+        <option value="JPY">¥ Japanese yen</option>
+      </select>
+    </label>
+    <p class="rates" id="rates" hidden>
+      <span id="ratesText"></span>
+      <button type="button" id="refreshRates">Refresh</button>
+    </p>
+
     <label>Grouping
       <select name="grouping">
         <option value="en-IN">Indian: 12,34,567</option>
@@ -68,6 +83,7 @@
     </label>
 
     <fieldset>
+      <label class="check"><input type="checkbox" name="markConverted"> Put ≈ before converted prices</label>
       <label class="check"><input type="checkbox" name="roundCharm"> Round 999 up to 1,000</label>
       <label class="check"><input type="checkbox" name="symbolSpace"> Space after the symbol</label>
       <label class="check"><input type="checkbox" name="showOriginal"> Original price on hover</label>
@@ -76,6 +92,7 @@
   </form>
 
   <footer>
+    <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates by Exchange Rate API</a>
     <button type="button" id="reset">Reset to defaults</button>
   </footer>
 
