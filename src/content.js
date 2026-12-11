@@ -18,7 +18,7 @@
   const HOST = 'pf-host';
   const HL = 'pf-hl';
   const SKIP_SELECTOR =
-    'script,style,noscript,textarea,input,select,option,code,pre,kbd,samp,svg,math,template,iframe,canvas,[contenteditable=""],[contenteditable="true"]';
+    'script,style,noscript,textarea,input,select,option,code,pre,kbd,samp,svg,math,template,iframe,canvas,[contenteditable=""],[contenteditable="true"],[data-tidyprices-ignore]';
   const MAX_CLIMB = 4;
   const MAX_WHOLE_LENGTH = 60;
   const MAX_TIP_CLIMB = 6;

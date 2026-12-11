@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidy Prices store screenshot</title>
+<link rel="stylesheet" href="../src/content.css">
+<style>
+  :root { --green: #0b8a63; --ink: #15171a; --muted: #5d636b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(1200px 500px at 15% -10%, #d9f5ea 0%, transparent 60%),
+                linear-gradient(180deg, #f3faf7 0%, #e6f1ec 100%);
+    position: relative;
+  }
+
+  .pitch { height: 150px; padding: 34px 56px 0; display: flex; align-items: flex-start; gap: 20px; }
+  .pitch img { width: 56px; height: 56px; margin-top: 2px; }
+  .pitch h1 { margin: 0; font-size: 34px; letter-spacing: -0.02em; line-height: 1.15; }
+  .pitch p { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
+  .chip {
+    margin-left: auto; margin-top: 6px; background: #fff; border-radius: 999px; padding: 10px 18px;
+    font-size: 17px; box-shadow: 0 1px 3px rgba(0,0,0,.08); white-space: nowrap;
+  }
+  .chip s { color: #9aa0a6; }
+  .chip b { color: var(--green); }
+
+  .window {
+    position: absolute; left: 48px; right: 48px; top: 150px; height: 700px;
+    background: #fff; border-radius: 14px 14px 0 0; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(10, 60, 40, .18), 0 0 0 1px rgba(0,0,0,.05);
+  }
+  .toolbar { height: 52px; background: #eef1f3; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+  .dots { display: flex; gap: 7px; }
+  .dots i { width: 12px; height: 12px; border-radius: 50%; background: #d3d7db; display: block; }
+  .address {
+    flex: 1; height: 32px; border-radius: 16px; background: #fff; display: flex; align-items: center;
+    padding: 0 14px; font-size: 14px; color: #4a4f55; gap: 8px;
+  }
+  .address::before { content: "🔒"; font-size: 11px; opacity: .6; }
+  .ext { width: 32px; height: 32px; border-radius: 8px; background: #d7efe6; display: grid; place-items: center; }
+  .ext img { width: 20px; height: 20px; }
+
+  .page { position: relative; height: 648px; }
+  .shop { width: 860px; padding: 18px 28px; }
+  .shop-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .shop-head b { font-size: 20px; letter-spacing: -0.01em; }
+  .shop-head span { color: var(--muted); font-size: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { border: 1px solid #e7e9ec; border-radius: 12px; padding: 12px 14px 14px; }
+  .img {
+    height: 104px; border-radius: 9px; display: grid; place-items: center; font-size: 50px; margin-bottom: 10px;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+  }
+  .name { font-size: 14px; color: #33373c; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .price { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .mrp { font-size: 13px; color: #8a9096; margin-top: 2px; }
+  .mrp s { margin-right: 6px; }
+  .off { color: #c2410c; font-weight: 600; }
+
+  .popup {
+    position: absolute; top: 6px; right: 16px; width: 256px; height: 576px; overflow: hidden;
+    border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.2), 0 0 0 1px rgba(0,0,0,.06); background: #fff;
+  }
+  .popup iframe { width: 320px; height: 720px; border: 0; transform: scale(.8); transform-origin: 0 0; }
+
+  .cursor { position: absolute; width: 22px; height: 22px; z-index: 2147483646; pointer-events: none; }
+</style>
+</head>
+<body>
+<header class="pitch" data-tidyprices-ignore>
+  <img src="../icons/icon-128.png" alt="">
+  <div>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+  </div>
+  <div class="chip" id="chip"></div>
+</header>
+
+<div class="window">
+  <div class="toolbar">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="address" id="address"></div>
+    <div class="ext"><img src="../icons/icon-32.png" alt=""></div>
+  </div>
+  <div class="page">
+    <div class="shop">
+      <div class="shop-head"><b id="store"></b><span id="crumb"></span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="popup"><iframe id="popup" title="Tidy Prices settings"></iframe></div>
+  </div>
+</div>
+
+<svg class="cursor" id="cursor" viewBox="0 0 24 24" style="display:none">
+  <path d="M3 2 L3 19 L8 14.5 L11.5 22 L14.5 20.7 L11 13.2 L18 13.2 Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>
+</svg>
+
+<script>
+  const SCENES = {
+    1: {
+      title: 'Every price in the format you read best',
+      sub: 'Indian lakh grouping, international or European style, with or without decimals.',
+      chip: '<s>₹213500.00</s> → <b>₹2,13,500</b>',
+      host: 'shop.example.in', store: 'Demo Store', crumb: 'Electronics · Bestsellers',
+      settings: {},
+      products: [
+        ['💻', '#e0ecff', 'Ultrabook 14" laptop', '₹213500.00', '₹249990.00', 15],
+        ['🎧', '#ffe9dc', 'Noise-cancelling headphones', 'Rs.29999', 'Rs.34999.00', 14],
+        ['⌚', '#e6f7ee', 'Smart watch, 45 mm', 'INR 12999.00', 'INR 15999.00', 19],
+        ['📷', '#f1e8ff', 'Mirrorless camera kit', '₹129999.00', '₹149999.00', 13],
+        ['📱', '#fff4cc', 'Phone 5G, 256 GB', 'Rs. 74999.00', 'Rs. 84999.00', 12],
+        ['🖥️', '#e3f3fb', '27" 4K monitor', '₹32500.00', '₹41000.00', 21],
+      ],
+    },
+    2: {
+      title: 'Convert to your currency at today’s rate',
+      sub: 'Shop on foreign sites and see prices in ₹, $, €, £ or ¥. Hover to see the original.',
+      chip: '<s>$1,299.00</s> → <b>≈₹1,20,599</b>',
+      host: 'store.example.com', store: 'Demo Store US', crumb: 'Audio & cameras',
+      settings: { convertTo: 'INR' },
+      tooltip: 0,
+      products: [
+        ['📷', '#f1e8ff', 'Mirrorless camera kit', '$1,299.00', '$1,499.00', 13],
+        ['🎧', '#ffe9dc', 'Noise-cancelling headphones', '$349.99', '$399.99', 13],
+        ['🔊', '#e3f3fb', 'Smart speaker', '$99.00', '$129.00', 23],
+        ['🎮', '#e6f7ee', 'Game console', '$499.00', '$549.00', 9],
+        ['⌚', '#fff4cc', 'Smart watch, 45 mm', '€429,00', '€479,00', 10],
+        ['🚁', '#e0ecff', 'Camera drone', '£749.00', '£849.00', 12],
+      ],
+    },
+    3: {
+      title: 'Big numbers at a glance',
+      sub: 'Show large prices in lakh and crore, or K / M / B, so the zeros never trip you up.',
+      chip: '<s>₹1,25,00,000</s> → <b>₹1.25 Cr</b>',
+      host: 'homes.example.in', store: 'Demo Homes & Cars', crumb: 'Featured listings',
+      settings: { compact: 'indian' },
+      products: [
+        ['🏢', '#e0ecff', '2 BHK apartment, Pune', '₹8500000', '₹9200000', 8],
+        ['🏡', '#e6f7ee', '4 BHK villa, Bengaluru', '₹24000000', '₹26500000', 9],
+        ['🚙', '#ffe9dc', 'SUV, top model', '₹1845000', '₹1999000', 8],
+        ['🏍️', '#fff4cc', 'Touring motorcycle', '₹145000', '₹159000', 9],
+        ['🏬', '#f1e8ff', 'Office floor, 6,000 sq ft', '₹125000000', '₹135000000', 7],
+        ['🛥️', '#e3f3fb', 'Leisure boat', '₹35000000', '₹39000000', 10],
+      ],
+    },
+  };
+
+  const scene = SCENES[new URLSearchParams(location.search).get('scene') || 1];
+
+  // Settings and a fixed rate table, as the extension would hold them in storage.
+  localStorage.clear();
+  localStorage.setItem('tidyprices-shim:sync:tidyprices_settings', JSON.stringify(scene.settings));
+  localStorage.setItem('tidyprices-shim:local:tidyprices_rates', JSON.stringify({
+    base: 'USD', rates: { USD: 1, INR: 92.84, EUR: 0.86, GBP: 0.75, JPY: 155.2 },
+    updated: Date.UTC(2026, 11, 11), fetchedAt: Date.now(), source: 'sample',
+  }));
+  window.__shimTabUrl = 'https://' + scene.host + '/';
+
+  document.getElementById('title').textContent = scene.title;
+  document.getElementById('sub').textContent = scene.sub;
+  document.getElementById('chip').innerHTML = scene.chip;
+  document.getElementById('address').textContent = scene.host + '/deals';
+  document.getElementById('store').textContent = scene.store;
+  document.getElementById('crumb').textContent = scene.crumb;
+
+  const grid = document.getElementById('grid');
+  for (const [emoji, bg, name, price, mrp, off] of scene.products) {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML =
+      `<div class="img" style="background:${bg}">${emoji}</div>` +
+      `<div class="name"></div><div class="price"></div>` +
+      `<div class="mrp"><s></s><span class="off">−${off}%</span></div>`;
+    card.querySelector('.name').textContent = name;
+    card.querySelector('.price').textContent = price;
+    card.querySelector('s').textContent = mrp;
+    grid.append(card);
+  }
+</script>
+<script src="../test/shim.js"></script>
+<script src="../src/core.js"></script>
+<script src="../src/content.js"></script>
+<script>
+  fetch('../popup/popup.html').then((r) => r.text()).then((html) => {
+    html = html.replace('<head>', '<head><base href="' + new URL('../popup/', location.href) + '">')
+      .replace('<script src="../src/core.js">', '<script src="../test/shim.js"><\/script><script src="../src/core.js">');
+    document.getElementById('popup').srcdoc = html;
+  });
+
+  if (scene.tooltip !== undefined) {
+    setTimeout(() => {
+      const price = document.querySelectorAll('.price')[scene.tooltip];
+      const r = price.getBoundingClientRect();
+      const x = r.left + Math.min(r.width - 10, 120);
+      const y = r.top + r.height / 2;
+      price.dispatchEvent(new MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true }));
+      const cursor = document.getElementById('cursor');
+      cursor.style.display = "block";
+      cursor.style.left = x - 3 + 'px';
+      cursor.style.top = y - 2 + 'px';
+    }, 800);
+  }
+</script>
+</body>
+</html>

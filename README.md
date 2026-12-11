@@ -36,6 +36,14 @@ node test/serve.js
 
 The second command serves a demo shop at http://localhost:5280/test/demo.html. It runs the content script and the real popup side by side, using `test/shim.js` in place of the extension APIs.
 
+## Publishing
+
+- `python store/build-zip.py` builds `dist/tidy-prices-<version>.zip` with only the files the stores need.
+- `python store/render.py` redraws the icons, the three 1280×800 screenshots and the promo tiles in `store/images/` (needs Chrome and Pillow).
+- `store/LISTING.md` has the store description, permission reasons and privacy answers, ready to paste.
+- The privacy policy is [PRIVACY.md](PRIVACY.md).
+- To keep a block of a page untouched, give it the attribute `data-tidyprices-ignore`.
+
 ## Known limits (v0.2)
 
 - In ranges like `₹500–1,000`, the second number has no symbol, so it is left alone.
@@ -85,4 +93,3 @@ The second command serves a demo shop at http://localhost:5280/test/demo.html. I
 - `1.234` and `1,234` with exactly three digits after the separator are read as thousands.
 - Prices inside shadow DOM, canvas or images aren't changed.
  is read as US dollars, so Canadian or Australian dollar prices convert at the wrong rate.
-- There are no icons yet, so the browser shows a default letter icon.

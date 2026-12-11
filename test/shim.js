@@ -63,6 +63,6 @@
         return undefined;
       },
     },
-    tabs: { query: async () => [{ url: window.top.location.href }] },
+    tabs: { query: async () => [{ url: window.top.__shimTabUrl || window.top.location.href }] },
   };
 })();

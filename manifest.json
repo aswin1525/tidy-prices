@@ -3,6 +3,13 @@
   "name": "Tidy Prices",
   "version": "0.2.0",
   "description": "Shows prices on any site in your format (lakh/crore, K/M, decimals, symbols) and can convert them to your currency.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "homepage_url": "https://github.com/aswin1525/tidy-prices",
   "permissions": [
     "storage",
     "activeTab",
@@ -19,7 +26,12 @@
   },
   "action": {
     "default_title": "Tidy Prices",
-    "default_popup": "popup/popup.html"
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
   },
   "content_scripts": [
     {
@@ -38,7 +50,7 @@
   ],
   "browser_specific_settings": {
     "gecko": {
-      "id": "tidyprices@example.local",
+      "id": "tidy-prices@aswin1525.github.io",
       "strict_min_version": "121.0"
     }
   }

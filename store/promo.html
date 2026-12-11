@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidy Prices promo tile</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 440px; height: 280px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif; color: #fff;
+    background: radial-gradient(300px 200px at 85% 10%, rgba(255,255,255,.16), transparent 70%),
+                linear-gradient(135deg, #17b384 0%, #087152 100%);
+    display: flex; flex-direction: column; justify-content: center; padding: 0 36px;
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 60px; height: 60px; border-radius: 14px; box-shadow: 0 6px 16px rgba(0,0,0,.18); }
+  h1 { margin: 0; font-size: 36px; letter-spacing: -0.02em; }
+  p { margin: 14px 0 18px; font-size: 18px; opacity: .92; }
+  .ex { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ex span { background: rgba(255,255,255,.95); color: #0a5c44; border-radius: 999px; padding: 6px 13px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .ex s { color: #7a8a84; font-weight: 400; margin-right: 4px; }
+
+  /* Marquee: 1400 x 560 */
+  body.marquee { width: 1400px; height: 560px; padding: 0 110px; }
+  html.marquee { width: 1400px; height: 560px; }
+  .marquee .brand img { width: 120px; height: 120px; border-radius: 28px; }
+  .marquee .brand { gap: 28px; }
+  .marquee h1 { font-size: 76px; }
+  .marquee p { font-size: 34px; margin: 26px 0 34px; }
+  .marquee .ex { gap: 18px; }
+  .marquee .ex span { font-size: 26px; padding: 12px 24px; }
+</style>
+</head>
+<body>
+  <div class="brand"><img src="../store/images/icon-512.png" alt=""><h1>Tidy Prices</h1></div>
+  <p>Every price on every site, in your format.</p>
+  <div class="ex">
+    <span><s>₹213500.00</s> ₹2,13,500</span>
+    <span><s>$1,299</s> ≈₹1,20,599</span>
+    <span class="wide"><s>₹1,25,00,000</s> ₹1.25 Cr</span>
+  </div>
+  <script>
+    if (location.search.includes('marquee')) {
+      document.documentElement.classList.add('marquee');
+      document.body.classList.add('marquee');
+    } else {
+      document.querySelector('.wide').remove();
+    }
+  </script>
+</body>
+</html>
